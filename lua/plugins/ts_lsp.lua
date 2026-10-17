@@ -5,10 +5,24 @@ return {
     lazy = false,
     config = function()
       -- https://gpanders.com/blog/whats-new-in-neovim-0-11/#lspa
+      local lspconfig = require "lspconfig"
+      vim.lsp.config("clangd", {
+        cmd = {
+          '/usr/bin/clangd-21',
+          '--background-index',
+          '--query-driver=/usr/bin/clang-21,/usr/bin/clang++-21,/usr/local/cuda-13.3/bin/nvcc',
+        },
+        root_dir = lspconfig.util.root_pattern(".git", "compile_commands.json"),
+      })
       vim.lsp.config("rust_analyzer", {
         settings = {
-          ["rust-analyzer.diagnostics.disabled"] = {
-            "inactive-code",
+          ["rust-analyzer"] = {
+            cargo = {
+              allFeatures = true,
+            },
+            diagnostics = {
+              disabled = { "inactive-code" },
+            },
           },
         },
       })
@@ -23,67 +37,73 @@ return {
           end
         end,
       })
-      vim.lsp.enable({"clangd", "pyright", "rust_analyzer", "superhtml"})
+      vim.lsp.enable({
+        "clangd",
+        "csharp_ls",
+        "pyright",
+        "rust_analyzer",
+        "superhtml",
+      })
     end,
   },
   {"nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
+    config = function()
+      local ts = require "nvim-treesitter"
+      local parsers = {
+        "asm",
+        "bash", "powershell",
+        "c", "cpp", "cuda", "doxygen", "fortran", "llvm", "make", "cmake", "ninja",
+        "css", "scss",
+        "diff",
+        "dockerfile", "yaml",
+        "git_config", "git_rebase", "gitattributes", "gitcommit", "gitignore",
+        "glsl", "hlsl",
+        "haskell", "haskell_persistent",
+        "html", "htmldjango", "vue", "tera",
+        "java", "kotlin",
+        "javascript", "typescript", "tsx",
+        "json", "json5",
+        "julia",
+        "latex", "bibtex",
+        "lua", "luadoc",
+        "markdown", "markdown_inline",
+        "nim",
+        "nix",
+        "nu",
+        "passwd",
+        "python", "rst",
+        "regex",
+        "rust", "toml", "wgsl", "wgsl_bevy",
+        "sql", "prisma",
+        "ssh_config",
+        -- "tmux",
+        "vim", "vimdoc",
+        "xml",
+      }
+      ts.setup()
+      ts.install(parsers)
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = parsers,
+        callback = function()
+          -- highlight
+          vim.treesitter.start()
+
+          -- folds
+          vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+          vim.wo[0][0].foldmethod = 'expr'
+          vim.wo[0][0].foldenable = false
+
+          -- indents
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end,
+      })
+    end,
+  },
+  {"mfussenegger/nvim-jdtls",
     branch = "master",
     lazy = false,
-    build = ":TSUpdateSync",
-    dependencies = {
-      -- idk if this is the right way to do this but let's try
-      {"nvim-treesitter/nvim-treesitter-refactor",
-        branch = "master",
-      },
-    },
-    config = function()
-      require("nvim-treesitter.configs").setup {
-        ensure_installed = {
-          "asm",
-          "bash", "powershell",
-          "c", "cpp", "cuda", "doxygen", "fortran", "llvm", "make", "cmake", "ninja",
-          "css", "scss",
-          "diff",
-          "dockerfile", "yaml",
-          "git_config", "git_rebase", "gitattributes", "gitcommit", "gitignore",
-          "glsl", "hlsl",
-          "haskell", "haskell_persistent",
-          "html", "htmldjango", "vue", "tera",
-          "java", "kotlin",
-          "javascript", "typescript", "tsx",
-          "json", "json5", "jsonc",
-          "julia",
-          "latex", "bibtex",
-          "lua", "luadoc",
-          "markdown", "markdown_inline",
-          "nim",
-          "nix",
-          "nu",
-          "passwd",
-          "python", "rst",
-          "regex",
-          "rust", "toml", "wgsl", "wgsl_bevy",
-          "sql", "prisma",
-          "ssh_config",
-          "tmux",
-          "vim", "vimdoc",
-          "xml",
-        },
-        sync_install = true,
-        highlight = { enable = true },
-        refactor = {
-          navigation = {
-            enable = true,
-            keymaps = { list_definitions_toc = "gxO" }, -- clashes with LSP
-          },
-          smart_rename = {
-            enable = true,
-            keymaps = { smart_rename = "gxr" }, -- clashes with LSP
-          },
-          incremental_selection = { enable = true },
-          indent = { enable = true }, -- apparently I didn't like this. why?
-        },
-      }
-    end,
   },
 }

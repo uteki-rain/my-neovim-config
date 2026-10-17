@@ -2,6 +2,12 @@ local vv = require"vv"
 local vvc = vv.colo
 
 return {
+  {"xiyaowong/transparent.nvim", lazy = false,
+    config = function()
+      require"transparent".setup()
+      vim.cmd [[ TransparentEnable ]]
+    end,
+  },
   {"Shatur/neovim-ayu", lazy = false,
     config = function()
       require"ayu".setup {
@@ -28,11 +34,17 @@ return {
     config = function()
       require"kanagawa".setup {
         background = {
-          dark = "dragon",
+          dark = "wave",
           light = "lotus",
         },
       }
       vim.cmd.colorscheme "kanagawa"
     end,
   },
+  {"zenbones-theme/zenbones.nvim", lazy = false,
+    dependencies = "rktjmp/lush.nvim",
+    config = function()
+      -- vim.cmd.colorscheme "zenbones"
+    end,
+  }
 }

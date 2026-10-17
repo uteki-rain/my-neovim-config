@@ -4,7 +4,7 @@ return {
     build = ":Cord update",
     opts = {
       enabled = true,
-      editor = { tooltip = "The Lua Interpreter" },
+      editor = { tooltip = "The Lua Interpreditor" },
       display = {
         theme = "catppuccin",
         flavor = "accent",
@@ -12,6 +12,22 @@ return {
       timestamp = {
         reset_on_idle = true,
         reset_on_change = true,
+      },
+      text = {
+        workspace = function(opts)
+          -- thanks to Gemini for this function
+          local path = opts.workspace_dir or ""
+          local home = vim.fn.expand("$HOME")
+          if path == "" or path == home or not vim.startswith(path, home.."/") then
+            return nil
+          end
+          for segment in path:gmatch("[^/]+") do
+            if vim.startswith(segment, ".") and segment ~= "." and segment ~= ".." then
+              return nil
+            end
+          end
+          return "In "..opts.workspace
+        end,
       },
     },
   },
