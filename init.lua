@@ -50,4 +50,7 @@ vim.keymap.set("n", "<Leader>i", vv.cur(vvn.indent_bycount, false))
 vim.keymap.set("n", "<Leader>I", vv.cur(vvn.indent_bycount, true))
 vim.keymap.set("n", "<Leader>E", vim.diagnostic.open_float)
 
-vim.cmd [[filetype plugin indent on]]
+vim.cmd [[
+filetype plugin indent on
+colo ayu
+]]

@@ -14,22 +14,26 @@ return {
         mirage = true,
         overrides = function()
           local cs = require"ayu.colors"
-          local c_nu = vvc.hexhash.hsvllerp(0.6, {cs.entity, cs.constant})
-          c_nu = vvc.hexhash.hsvllerp(0.3, {cs.comment, c_nu})
-          c_nu = vvc.hexhash.hsvllerp(0.5, {cs.line, c_nu})
+          local c = vvc.hexhash.hsvllerp(0.6, {cs.entity, cs.constant})
+          c = vvc.hexhash.hsvllerp(0.3, {cs.comment, c})
+          c = vvc.hexhash.hsvllerp(0.5, {cs.line, c})
+          local c2 = vvc.hexhash.hsvllerp(0.8, {cs.white, cs.comment})
           return {
-            LineNr = { fg = c_nu },
+            LineNr = { fg = c },
+            Comment = { fg = c2 },
           }
         end,
       }
       -- vim.cmd.colorscheme "ayu"
     end,
   },
-  {"catppuccin/nvim", name="catppuccin.nvim", lazy = false,
-    -- config = function() vim.cmd.colorscheme "catppuccin-macchiato" end,
+  {"catppuccin/nvim", name = "catppuccin.nvim", lazy = false,
+    config = function()
+      -- vim.cmd.colorscheme "catppuccin-macchiato"
+    end,
   },
-  {"folke/tokyonight.nvim"},
-  {"loctvl842/monokai-pro.nvim"},
+  {"folke/tokyonight.nvim", lazy = false},
+  {"loctvl842/monokai-pro.nvim", lazy = false},
   {"rebelot/kanagawa.nvim", lazy = false,
     config = function()
       require"kanagawa".setup {
@@ -38,7 +42,7 @@ return {
           light = "lotus",
         },
       }
-      vim.cmd.colorscheme "kanagawa"
+      -- vim.cmd.colorscheme "kanagawa"
     end,
   },
   {"zenbones-theme/zenbones.nvim", lazy = false,
